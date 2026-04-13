@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movie</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      color: #fff;
+      background: linear-gradient(135deg, #0f172a, #1d4ed8, #7c3aed);
+      overflow-x: hidden;
+    }
+
+    .screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .panel {
+      width: 100%;
+      max-width: 1000px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 20px;
+      padding: 20px;
+      backdrop-filter: blur(10px);
+    }
+
+    h2 {
+      margin: 10px 0;
+    }
+
+    .carousel, .genre-grid {
+      display: flex;
+      gap: 15px;
+      overflow-x: auto;
+      padding: 10px 0;
+      scrollbar-width: none;
+    }
+
+    .carousel::-webkit-scrollbar,
+    .genre-grid::-webkit-scrollbar {
+      display: none;
+    }
+
+    .company-card, .genre-card {
+      min-width: 220px;
+      height: 150px;
+      border-radius: 20px;
+      border: 2px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.3s;
+      flex-shrink: 0;
+    }
+
+    .company-card {
+      background: #f1f5f9;
+      padding: 18px;
+    }
+
+    .logo-box {
+      width: 100%;
+      height: 100%;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #ffffff, #e2e8f0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      color: #111827;
+      text-align: center;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.06);
+    }
+
+    .logo-netflix {
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #e50914;
+    }
+
+    .logo-universal {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-weight: 900;
+      color: #1d4ed8;
+    }
+
+    .logo-universal .globe {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #93c5fd, #2563eb 65%, #1e3a8a);
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,0.5);
+    }
+
+    .logo-universal .text {
+      font-size: 21px;
+      letter-spacing: 1px;
+    }
+
+    .logo-marvel {
+      background: #ef4444;
+      color: white;
+      padding: 14px 20px;
+      border-radius: 10px;
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      box-shadow: 0 8px 18px rgba(239,68,68,0.25);
+    }
+
+    .logo-disney {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: #1e40af;
+    }
+
+    .logo-disney .script {
+      font-size: 34px;
+      font-weight: 700;
+      font-style: italic;
+      letter-spacing: 0.5px;
+    }
+
+    .logo-disney .plus {
+      font-size: 28px;
+      font-weight: 900;
+      margin-left: 4px;
+    }
+
+    .logo-disney .arc {
+      width: 90px;
+      height: 22px;
+      border-top: 3px solid #60a5fa;
+      border-radius: 50% 50% 0 0;
+      margin-bottom: -6px;
+    }
+
+    .genre-card {
+      background: rgba(255,255,255,0.15);
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .company-card.active, .genre-card.active {
+      background: linear-gradient(135deg, #facc15, #f472b6);
+      color: #000;
+      border-color: white;
+    }
+
+    .btn {
+      margin-top: 20px;
+      padding: 15px;
+      width: 100%;
+      border: none;
+      border-radius: 15px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .submit-btn {
+      background: linear-gradient(135deg, #fff, #bfdbfe);
+      color: black;
+    }
+
+    input {
+      width: 100%;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .popup {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.3s;
+      z-index: 50;
+    }
+
+    .popup.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .success-box {
+      width: 240px;
+      height: 240px;
+      border-radius: 28px;
+      background: rgba(255,255,255,0.14);
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .check-circle {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 30px rgba(34,197,94,0.35);
+      animation: popIn 0.35s ease;
+    }
+
+    .check-mark {
+      width: 24px;
+      height: 46px;
+      border: solid white;
+      border-width: 0 7px 7px 0;
+      transform: rotate(45deg);
+      margin-top: -6px;
+    }
+
+    .success-text {
+      margin-top: 18px;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .confetti {
+      position: absolute;
+      width: 10px;
+      height: 18px;
+      border-radius: 4px;
+      animation: confettiFly 1s ease-out forwards;
+      opacity: 0;
+    }
+
+    .c1 { background: #facc15; left: 42px; top: 100px; animation-delay: 0.05s; }
+    .c2 { background: #60a5fa; left: 66px; top: 70px; animation-delay: 0.1s; }
+    .c3 { background: #f472b6; left: 102px; top: 60px; animation-delay: 0.15s; }
+    .c4 { background: #ffffff; left: 140px; top: 70px; animation-delay: 0.08s; }
+    .c5 { background: #34d399; left: 174px; top: 100px; animation-delay: 0.13s; }
+    .c6 { background: #fb7185; left: 124px; top: 108px; animation-delay: 0.18s; }
+    .c7 { background: #c084fc; left: 82px; top: 112px; animation-delay: 0.12s; }
+
+    @keyframes popIn {
+      0% { transform: scale(0.7); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes confettiFly {
+      0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+      15% { opacity: 1; }
+      100% { transform: translate(var(--x), var(--y)) rotate(220deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="screen">
+    <div class="panel">
+      <h2>Movie Company</h2>
+      <div class="carousel">
+        <div class="company-card" data-company="Netflix">
+          <div class="logo-box"><div class="logo-netflix">NETFLIX</div></div>
+        </div>
+        <div class="company-card" data-company="Universal">
+          <div class="logo-box">
+            <div class="logo-universal">
+              <div class="globe"></div>
+              <div class="text">UNIVERSAL</div>
+            </div>
+          </div>
+        </div>
+        <div class="company-card" data-company="Marvel">
+          <div class="logo-box"><div class="logo-marvel">MARVEL</div></div>
+        </div>
+        <div class="company-card" data-company="Disney">
+          <div class="logo-box">
+            <div class="logo-disney">
+              <div class="arc"></div>
+              <div><span class="script">Disney</span><span class="plus">+</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h2>Genre</h2>
+      <div class="genre-grid">
+        <div class="genre-card" data-genre="Drama">Drama</div>
+        <div class="genre-card" data-genre="Comedy">Comedy</div>
+        <div class="genre-card" data-genre="Action">Action</div>
+        <div class="genre-card" data-genre="Thriller">Thriller</div>
+        <div class="genre-card" data-genre="Horror">Horror</div>
+        <div class="genre-card" data-genre="Adventure">Adventure</div>
+      </div>
+
+      <a href="#form"><button class="btn">Next</button></a>
+    </div>
+  </div>
+
+  <div class="screen" id="form">
+    <div class="panel">
+      <input type="text" id="name" placeholder="Name" readonly>
+      <input type="text" id="surname" placeholder="Surname" readonly>
+      <input type="email" id="email" placeholder="E-mail" readonly>
+      <button class="btn submit-btn" id="submit">Get insights</button>
+    </div>
+  </div>
+
+  <div class="popup" id="popup">
+    <div class="success-box">
+      <div class="confetti c1" style="--x:-70px; --y:-70px;"></div>
+      <div class="confetti c2" style="--x:-35px; --y:-100px;"></div>
+      <div class="confetti c3" style="--x:0px; --y:-115px;"></div>
+      <div class="confetti c4" style="--x:40px; --y:-100px;"></div>
+      <div class="confetti c5" style="--x:75px; --y:-70px;"></div>
+      <div class="confetti c6" style="--x:50px; --y:-115px;"></div>
+      <div class="confetti c7" style="--x:-50px; --y:-110px;"></div>
+      <div class="check-circle"><div class="check-mark"></div></div>
+      <div class="success-text">Congratulations</div>
+    </div>
+  </div>
+
+  <script>
+    const companyCards = document.querySelectorAll('.company-card');
+    const genreCards = document.querySelectorAll('.genre-card');
+    const popup = document.getElementById('popup');
+
+    companyCards.forEach(card => {
+      card.addEventListener('click', () => {
+        companyCards.forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+      });
+    });
+
+    genreCards.forEach(card => {
+      card.addEventListener('click', () => {
+        genreCards.forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+      });
+    });
+
+    document.getElementById('name').addEventListener('click', () => {
+      document.getElementById('name').value = 'Joe';
+    });
+
+    document.getElementById('surname').addEventListener('click', () => {
+      document.getElementById('surname').value = 'Doe';
+    });
+
+    document.getElementById('email').addEventListener('click', () => {
+      document.getElementById('email').value = 'joedoe@example.com';
+    });
+
+    document.getElementById('submit').addEventListener('click', () => {
+      popup.classList.add('show');
+      setTimeout(() => {
+        popup.classList.remove('show');
+      }, 2000);
+    });
+  </script>
+</body>
+</html>
